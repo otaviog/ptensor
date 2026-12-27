@@ -4,3 +4,5 @@ artifacts
 *.tsbuildinfo
 # Cut from docs/icon-light.png by scripts/makeIcons.ts.
 .icons
+# Source, not build output: the Bun plugin electrobun.config.ts imports.
+!src/build/

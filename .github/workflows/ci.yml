@@ -93,6 +93,21 @@ jobs:
           cmake --workflow --preset clang/release/install
 
       #########
+      # Desktop viewer package (.deb + .tar.gz)
+      - name: Package ptensor View
+        run: |
+          just view-package
+
+      - name: Upload ptensor View packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: ptensor-view-linux
+          path: |
+            build/view-package/*.deb
+            build/view-package/*.tar.gz
+          if-no-files-found: error
+
+      #########
       # Code coverage steps
       - name: Code Coverage
         run: |

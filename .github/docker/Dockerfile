@@ -19,3 +19,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && update-alternatives --install /usr/bin/clang-scan-deps clang-scan-deps /usr/bin/clang-scan-deps-20 100 \
     && ln -sf /usr/bin/ninja /usr/local/bin/ninja \
     && rm -rf /var/lib/apt/lists/*
+
+# bun builds the ptensor View desktop app (BUILD_VIEW_APP); dpkg-dev and file
+# are what CPack's DEB generator shells out to.
+ARG BUN_VERSION=1.3.9
+RUN apt-get update && apt-get install -y --no-install-recommends dpkg-dev file \
+    && rm -rf /var/lib/apt/lists/* \
+    && curl -fsSL https://bun.sh/install | BUN_INSTALL=/usr/local bash -s "bun-v${BUN_VERSION}"

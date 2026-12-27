@@ -1,11 +1,14 @@
 #include "io/media_capture.hpp"
 
+#include <format>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "camera_controls.hpp"
 #include "ffmpeg/ffmpeg_device_media_capture.hpp"
 #include "ffmpeg/ffmpeg_file_media_capture.hpp"
+#include "io/capture_permission.hpp"
 
 namespace p10::media {
 
@@ -25,10 +28,39 @@ P10Result<std::vector<AudioDeviceInfo>> MediaCapture::list_audio_devices() {
     return p10::media::list_audio_devices();
 }
 
+namespace {
+    /// Prompt for (or check) OS capture permission. Without it, macOS
+    /// avfoundation blocks inside avformat_open_input and then fails with a
+    /// generic I/O error, so reject the open up front with a clear message.
+    P10Error ensure_capture_permission(CaptureDeviceKind kind) {
+        const CapturePermission permission = request_capture_permission(kind);
+        if (permission == CapturePermission::Granted) {
+            return P10Error::Ok;
+        }
+        const std::string_view device = kind == CaptureDeviceKind::Video ? "Camera" : "Microphone";
+        return P10Error::OsError << std::format(
+                   "{} access {}; grant it to this application in the OS privacy settings",
+                   device,
+                   to_string(permission)
+               );
+    }
+}  // namespace
+
 P10Result<MediaCapture> MediaCapture::open_stream(
     std::optional<std::pair<int, VideoParameters>> video,
     std::optional<std::pair<int, AudioParameters>> audio
 ) {
+    if (video.has_value()) {
+        if (auto err = ensure_capture_permission(CaptureDeviceKind::Video); err.is_error()) {
+            return Err(err);
+        }
+    }
+    if (audio.has_value()) {
+        if (auto err = ensure_capture_permission(CaptureDeviceKind::Audio); err.is_error()) {
+            return Err(err);
+        }
+    }
+
     auto result = FfmpegDeviceMediaCapture::open(std::move(video), std::move(audio));
     if (result.is_error()) {
         return Err(result.error());

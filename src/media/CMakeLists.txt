@@ -34,6 +34,7 @@ set(PUBLIC_HEADERS
   ${_INCLUDE_DIR}/time/time.hpp
   ${_INCLUDE_DIR}/time/rational.hpp
   ${_INCLUDE_DIR}/io/camera_control.hpp
+  ${_INCLUDE_DIR}/io/capture_permission.hpp
   ${_INCLUDE_DIR}/io/media_capture.hpp
   ${_INCLUDE_DIR}/io/media_device.hpp
   ${_INCLUDE_DIR}/io/media_writer.hpp
@@ -54,6 +55,7 @@ target_sources(ptensor_media
     io/media_device.cpp
     io/media_capture.cpp
     io/camera_controls.hpp io/camera_controls.cpp
+    io/capture_permission.cpp
     io/text_streams.cpp
     # Common writer
     io/media_writer.impl.hpp
@@ -81,8 +83,8 @@ target_sources(ptensor_media
 
 # macOS camera controls go through AVFoundation (Objective-C++).
 if(APPLE)
-  target_sources(ptensor_media PRIVATE io/camera_controls_avf.mm)
-  set_source_files_properties(io/camera_controls_avf.mm PROPERTIES
+  target_sources(ptensor_media PRIVATE io/camera_controls_avf.mm io/capture_permission_avf.mm)
+  set_source_files_properties(io/camera_controls_avf.mm io/capture_permission_avf.mm PROPERTIES
     COMPILE_FLAGS "-fno-objc-arc")
   target_link_libraries(ptensor_media PRIVATE
     "-framework AVFoundation"

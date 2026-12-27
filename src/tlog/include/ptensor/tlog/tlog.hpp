@@ -28,4 +28,7 @@ void log(const std::string& entry, const Tensor& tensor);
 /// a conversion the debugger will not do for you.
 void log_to(const char* address, const char* entry, const Tensor& tensor);
 
+/// Enable or disable logging.
+void enable_log(bool log_enabled = true);
+
 }  // namespace p10::tlog

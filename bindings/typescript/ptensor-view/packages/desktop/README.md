@@ -46,6 +46,40 @@ bun run send -- --session demo --count 20 --interval 200 --kind rgb
 `bun run dev` does the same through Electrobun's dev loop: it bundles the app
 and launches it, and every change needs another run.
 
+### Install and package
+
+Both go through the root CMake build, behind `-DBUILD_VIEW_APP=ON` (off by
+default, since it needs `bun`). From the repository root:
+
+```bash
+just view-install      # system-wide install
+just view-package      # packages into build/view-package/
+```
+
+| | `view-install` | `view-package` |
+| --- | --- | --- |
+| Linux | `/usr/local/lib/ptensor-view/`, a `ptensor-view` command in `bin/`, a desktop entry and an icon | `ptensor-view_<version>_<arch>.deb` and a `.tar.gz` of the same tree |
+| macOS | `/Applications/ptensor View.app` | `ptensor-view-<version>-Darwin.dmg` |
+
+The recipes are thin: they configure a preset with the option on, build the
+`ptensor_view_app` target, then run `cmake --install --component view` or
+`cpack --config <build dir>/CPackViewConfig.cmake`. The package holds the
+viewer only, not the ptensor library from the same build tree. The option stays
+on in that build tree's cache afterwards, so later builds of it rebuild the app
+when its sources change.
+
+`cmake/build_bundle.cmake` does the bun side. It runs a `stable` electrobun
+build and unpacks the app tarball that leaves in `artifacts/`; the
+self-extracting installer electrobun also produces is not used, because it
+installs into the user's home rather than the system.
+
+The `.deb` depends on `libgtk-3-0`, `libwebkit2gtk-4.1-0` and
+`libayatana-appindicator3-1`. CI builds the Linux packages and uploads them as
+the `ptensor-view-linux` artifact; the macOS `.dmg` is built locally and
+uploaded by hand. It is not signed or notarized, so a downloaded copy has to be
+let through Gatekeeper once (right-click, Open, or
+`xattr -dr com.apple.quarantine "/Applications/ptensor View.app"`).
+
 ### Working on the UI
 
 ```bash

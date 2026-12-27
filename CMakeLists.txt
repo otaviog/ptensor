@@ -95,6 +95,11 @@ if (EMSCRIPTEN)
     add_subdirectory(platforms/wasm)
 endif()
 
+set(BUILD_VIEW_APP OFF CACHE BOOL "Build, install and package the ptensor View desktop app (requires bun)")
+if (BUILD_VIEW_APP)
+    add_subdirectory(bindings/typescript/ptensor-view/packages/desktop)
+endif()
+
 # Install the prebuilt VS Code extension .vsix alongside the library, if present.
 # Build it first with `just vscode-package` (writes build/ptensor-vscode.vsix).
 # The existence check runs at install time, so the .vsix can be built after

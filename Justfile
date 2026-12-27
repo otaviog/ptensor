@@ -50,3 +50,18 @@ devcontainer-shell: devcontainer-build
 vscode-package:
     mkdir -p build
     cd bindings/typescript/ptensor-view/packages/vscode && npx @vscode/vsce package --no-dependencies --out "{{ justfile_directory() }}/build/ptensor-vscode.vsix"
+
+VIEW_APP_DIR_FLAG := if os() == "macos" { "-DPTENSOR_VIEW_APP_DIR=/Applications" } else { "" }
+VIEW_SUDO := if os() == "macos" { "" } else { "sudo " }
+
+_view-build preset *flags:
+    cmake --preset {{ preset }} -DBUILD_VIEW_APP=ON {{ flags }}
+    cmake --build --preset {{ preset }} --target ptensor_view_app
+
+# Package the ptensor View desktop app into build/view-package (.deb + .tar.gz on Linux, .dmg on macOS). Needs bun.
+view-package preset="clang/release": (_view-build preset)
+    cpack --config build/{{ preset }}/CPackViewConfig.cmake -B build/view-package
+
+# Install the ptensor View desktop app system wide: under the prefix on Linux (asks for sudo), /Applications on macOS.
+view-install prefix="/usr/local" preset="clang/release": (_view-build preset VIEW_APP_DIR_FLAG)
+    {{ VIEW_SUDO }}cmake --install build/{{ preset }} --component view --prefix {{ prefix }}

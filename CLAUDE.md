@@ -25,6 +25,13 @@ If vcpkg is not clone yet, run the following command first:
 git submodule update --init --recursive
 ```
 
+### ptensor View desktop app
+
+`-DBUILD_VIEW_APP=ON` builds the desktop viewer with bun (off by default).
+`just view-install` installs it system wide; `just view-package` writes a
+`.deb`/`.tar.gz` (Linux) or `.dmg` (macOS) into `build/view-package/`. Details
+in `bindings/typescript/ptensor-view/packages/desktop/README.md`.
+
 ### OpenMP (parallel tiling)
 
 `TileExecution::PARALLEL` in the simd tiler uses OpenMP. gcc (Linux) and MSVC

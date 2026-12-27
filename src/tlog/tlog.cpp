@@ -11,7 +11,7 @@
 
 namespace p10::tlog {
 namespace {
-
+    std::atomic<bool> g_log_enabled {true};
     constexpr const char* DEFAULT_ADDRESS = "localhost:4449";
     constexpr const char* ADDRESS_ENV_VAR = "PTENSOR_TLOG_ADDRESS";
 
@@ -28,6 +28,10 @@ namespace {
 }  // namespace
 
 void log(const std::string& entry, const Tensor& tensor) {
+    if (!g_log_enabled) {
+        LOGGER.debug("Logging is disabled, not logging '{}'.", entry);
+        return;
+    }
     // Session serializes its own calls, no lock needed here.
     if (auto err = session().log_sync(entry, tensor); err.is_error()) {
         LOGGER.error("Could not log '{}'. {}", entry, err);
@@ -35,6 +39,10 @@ void log(const std::string& entry, const Tensor& tensor) {
 }
 
 void log_to(const char* address, const char* entry, const Tensor& tensor) {
+    if (!g_log_enabled) {
+        LOGGER.debug("Logging is disabled, not logging '{}'.", entry);
+        return;
+    }
     if (address == nullptr || entry == nullptr) {
         LOGGER.error("log_to needs both an address and an entry name.");
         return;
@@ -42,6 +50,10 @@ void log_to(const char* address, const char* entry, const Tensor& tensor) {
     if (auto err = session_for(address).log_sync(entry, tensor); err.is_error()) {
         LOGGER.error("Could not log '{}' to {}. {}", entry, address, err);
     }
+}
+
+void enable_log(bool log_enabled) {
+    g_log_enabled.store(log_enabled);
 }
 
 namespace {

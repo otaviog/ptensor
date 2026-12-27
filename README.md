@@ -206,6 +206,18 @@ int main() {
 }
 ```
 
+## Releasing
+
+Set the new version, commit it and merge to `main`:
+
+```shell
+just set-version 0.3.0
+```
+
+Once CI passes on `main`, it tags the commit and publishes a GitHub release with
+the ptensor View Linux packages. Merges that do not change the version release
+nothing. The vcpkg port in `ports/` pins a commit and is updated separately.
+
 ## LLM Usage
 
 PTensor is heavily developed with [Claude Code](https://claude.ai/code). The split between fully AI-generated and human-guided work is intentional and worth documenting.

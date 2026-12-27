@@ -5,7 +5,7 @@ export default {
     app: {
         name: 'ptensor View',
         identifier: 'com.ptensor.tensor-view',
-        version: '0.1.0',
+        version: '0.2.0',
         description: 'Views tensors streamed to a local socket, grouped by session id.',
     },
     build: {

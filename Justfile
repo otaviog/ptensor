@@ -35,6 +35,10 @@ clang-tidy:
 test:
     ctest --preset clang/debug
 
+# Set the version to release. Merging the change to main publishes it.
+set-version version:
+    python3 .github/scripts/version.py set {{ version }}
+
 run-ci:
     act --job linux-check
 

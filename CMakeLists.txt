@@ -123,11 +123,14 @@ install(EXPORT ptensorTargets
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/ptensor
 )
 
-# Create the config file
+# Create the config file. vcpkg.json holds the version (see `just set-version`).
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/vcpkg.json" _PTENSOR_MANIFEST)
+string(JSON PTENSOR_VERSION GET "${_PTENSOR_MANIFEST}" version)
+
 include(CMakePackageConfigHelpers)
 write_basic_package_version_file(
     ptensorConfigVersion.cmake
-    VERSION 1.0.0
+    VERSION ${PTENSOR_VERSION}
     COMPATIBILITY SameMajorVersion
 )
 

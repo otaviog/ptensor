@@ -68,6 +68,9 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Check versions agree
+        run: python3 .github/scripts/version.py check
+
       - name: Cache vcpkg packages
         uses: actions/cache@v4
         with:
@@ -126,3 +129,55 @@ jobs:
             || stat -c '%u' "$GITHUB_WORKSPACE" 2>/dev/null \
             || echo 0)
           [ "${RUNNER_UID}" != "0" ] && chown -R "${RUNNER_UID}" "$GITHUB_WORKSPACE" || true
+
+  # Publishes when a push to main carries a version that has no tag yet.
+  # Bump it with `just set-version X.Y.Z`; other pushes release nothing.
+  release:
+    name: Release
+    needs: linux-check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check for a new version
+        id: version
+        run: |
+          version=$(python3 .github/scripts/version.py check)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+          # Exit code 2 means no such tag; anything else is a real error.
+          status=0
+          git ls-remote --exit-code --tags origin "refs/tags/$version" || status=$?
+          case "$status" in
+            0) echo "new=false" >> "$GITHUB_OUTPUT"
+               echo "$version is already released, nothing to do." >> "$GITHUB_STEP_SUMMARY" ;;
+            2) echo "new=true" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$status" ;;
+          esac
+
+      - name: Download ptensor View packages
+        if: steps.version.outputs.new == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: ptensor-view-linux
+          path: dist
+
+      - name: Publish release
+        if: steps.version.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "$VERSION" dist/*.deb dist/*.tar.gz \
+            --target "$GITHUB_SHA" \
+            --title "ptensor $VERSION" \
+            --generate-notes
+          echo "Released $VERSION" >> "$GITHUB_STEP_SUMMARY"

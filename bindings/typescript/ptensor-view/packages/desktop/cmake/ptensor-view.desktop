@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=ptensor View
+Comment=Views tensors streamed to a local socket, grouped by session id.
+Exec=ptensor-view
+Icon=ptensor-view
+Terminal=false
+Categories=Development;Utility;

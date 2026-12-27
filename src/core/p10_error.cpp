@@ -1,5 +1,8 @@
 #include "p10_error.hpp"
 
+#include <cerrno>
+#include <cstring>
+
 #include "detail/panic.hpp"
 
 #ifdef PTENSOR_HAS_WINDOWS_H

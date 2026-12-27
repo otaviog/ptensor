@@ -1,0 +1,17 @@
+programs:
+  - name: "private/base"
+    cwd: ${workspaceRoot}
+    visibility: private
+    runner_params:
+      initCommands:
+        - command script import "${workspaceFolder}/src/core/ptensor_lldb.py"
+arguments:
+  video/headPose:
+    type: "string"
+    description: "Sample video of a person with with head at different poses"
+    default: ["${workspaceFolder}/tests/data/video/head-pose-face-detection-male.mp4"]
+
+  cmake/preset:
+    type: "string"
+    description: "Which CMake preset to use"
+    default: ["clang/debug", "clang/release"]

@@ -1,0 +1,26 @@
+arguments:
+  benchmark/filter:
+    type: "string"
+    description: "Regular expression of the benchmarks to run"
+    default: ["."]
+
+programs:
+  # Always release: timings of a debug build are meaningless.
+  - name: "core/benchmarks"
+    inherit: "private/base"
+    program: "${workspaceFolder}/build/clang/release/src/core/benchmarks/bench_core"
+    args: ["--benchmark_filter=${arg:benchmark/filter}"]
+
+  - name: "op/benchmarks"
+    inherit: "core/benchmarks"
+    program: "${workspaceFolder}/build/clang/release/src/op/tests/benchmarks/bench_op"
+
+  - name: "tlog/benchmarks"
+    inherit: "core/benchmarks"
+    program: "${workspaceFolder}/build/clang/release/src/tlog/benchmarks/bench_tlog"
+
+  # Receiving side of tlog, in TypeScript. It has no filter.
+  - name: "ptensor-view/benchmarks/tlog"
+    inherit: "private/base"
+    program: "bun"
+    args: ["bindings/typescript/ptensor-view/bench-tlog.ts"]

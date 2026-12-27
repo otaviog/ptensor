@@ -1,0 +1,16 @@
+programs:
+  - name: "recog/face_detect"
+    inherit: "private/base"
+    program: "${workspaceFolder}/build/${arg:cmake/preset}/src/recog/apps/face_detect/face_detector"
+    args:
+      - "tests/data/face_detectors/faces.jpg"
+      - "--model"
+      - "tests/data/face_detectors/blazefaces-320.onnx"
+
+  - name: "recog/face_detect/video/gui"
+    inherit: "recog/face_detect"
+    args:
+      - "${arg:video/headPose}"
+      - "--model"
+      - "tests/data/face_detectors/blazefaces-320.onnx"
+      - "--gui"

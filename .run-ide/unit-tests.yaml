@@ -1,0 +1,9 @@
+programs:
+  - name: "tests/unit/all"
+    inherit: "private/base"
+    type: "catch2"
+    program: "${workspaceFolder}/build/clang/debug/tests/unit_tests_all"
+    # Not inherited from private/base, because this target changes the type.
+    runner_params:
+      initCommands:
+        - command script import "${workspaceFolder}/src/core/ptensor_lldb.py"

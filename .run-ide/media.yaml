@@ -1,0 +1,30 @@
+programs:
+  - name: "media/transcoder"
+    inherit: "private/base"
+    program: "${workspaceFolder}/build/${arg:cmake/preset}/src/media/apps/transcoder"
+    args: ["${arg:video/headPose}"]
+
+  - name: "media/player/file"
+    inherit: "private/base"
+    program: "${workspaceFolder}/build/${arg:cmake/preset}/src/media/apps/media_player"
+    args: ["${arg:video/headPose}"]
+
+  - name: "media/player/device"
+    inherit: "private/base"
+    program: "${workspaceFolder}/build/${arg:cmake/preset}/src/media/apps/media_player"
+    args: ["--device", "--video", "0"]
+
+  - name: "media/camera_controller/list"
+    inherit: "private/base"
+    program: "${workspaceFolder}/build/${arg:cmake/preset}/src/media/apps/camera_controller"
+    args: ["--list-devices"]
+
+  - name: "media/camera_controller/device"
+    inherit: "private/base"
+    program: "${workspaceFolder}/build/${arg:cmake/preset}/src/media/apps/camera_controller"
+    args: ["0"]
+
+  - name: "media/tests/unit"
+    inherit: "tests/unit/all"
+    runner_params:
+      filter: "[media]"

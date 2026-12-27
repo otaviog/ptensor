@@ -1,0 +1,5 @@
+programs:
+  # VS Code tensor viewer manual driver: tensors in scope at a breakpoint.
+  - name: "ptensor-vscode/viewer-demo"
+    inherit: "private/base"
+    program: "${workspaceFolder}/build/${arg:cmake/preset}/src/tlog/tests/utils/viewer_demo"

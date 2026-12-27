@@ -1,0 +1,5 @@
+programs:
+  - name: "simd/tests/unit"
+    inherit: "tests/unit/all"
+    runner_params:
+      filter: "[simd]"
